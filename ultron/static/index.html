@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#050b16" />
+  <meta name="description" content="ULTRON — Futuristic AI voice assistant powered by Gemini and ElevenLabs." />
+
+  <!-- iOS & Mobile PWA Support -->
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ULTRON" />
+  <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png" />
+
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/static/icons/icon-192.png" />
+
+  <title>ULTRON // Neural Voice Interface</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Orbitron:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body>
+  <div class="hud-backdrop" aria-hidden="true">
+    <div class="hud-grid"></div>
+    <div class="hud-radial-glow"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Conversation History Drawer -->
+    <aside id="historyDrawer" class="history-drawer" aria-label="Conversation History">
+      <div class="drawer-header">
+        <div class="drawer-title-group">
+          <span class="hud-label">MEMORY LOGS</span>
+          <h2>Sessions</h2>
+        </div>
+        <button id="closeDrawerBtn" class="icon-btn" type="button" aria-label="Close history">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="drawer-actions">
+        <button id="newSessionBtn" class="btn-primary-outline full-width" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+          New Session
+        </button>
+      </div>
+
+      <div id="sessionList" class="session-list" role="list"></div>
+
+      <div class="drawer-footer">
+        <button id="exportChatBtn" class="btn-ghost small" type="button">Export Transcript</button>
+        <button id="clearHistoryBtn" class="btn-ghost danger small" type="button">Clear All</button>
+      </div>
+    </aside>
+
+    <div id="drawerOverlay" class="drawer-overlay" hidden></div>
+
+    <!-- Main Interface -->
+    <div class="main-workspace">
+      <!-- Top HUD Bar -->
+      <header class="top-bar">
+        <div class="top-left">
+          <button id="historyToggleBtn" class="icon-btn" type="button" aria-label="Open conversation history" title="Conversation History">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M4 6h16M4 12h10M4 18h14"/>
+            </svg>
+          </button>
+          <div class="brand-cluster">
+            <div class="brand-name">ULTRON</div>
+            <div class="system-status">
+              <span id="statusDot" class="status-dot"></span>
+              <span id="statusText" class="status-text">INITIALIZING</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="top-right">
+          <div class="voice-picker-wrap" title="Select ElevenLabs Voice">
+            <select id="headerVoiceSelect" class="voice-select" aria-label="Select voice">
+              <option value="JBFqnCBsd6RMkjVDRZzb">George</option>
+            </select>
+          </div>
+
+          <button id="muteToggleBtn" class="icon-btn" type="button" aria-label="Mute voice output" title="Mute / Unmute Voice">
+            <svg id="iconVolumeOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+            </svg>
+            <svg id="iconVolumeOff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" hidden>
+              <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+              <path d="M23 9l-6 6M17 9l6 6"/>
+            </svg>
+          </button>
+
+          <button id="settingsBtn" class="icon-btn has-badge" type="button" aria-label="Open settings" title="API & Voice Settings">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+            <span id="settingsAlertDot" class="alert-dot" hidden></span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Setup Notice Banner (only when API keys are missing) -->
+      <div id="configBanner" class="config-banner" hidden>
+        <div class="config-banner-text">
+          <strong>Configuration Required:</strong>
+          <span id="configBannerMsg">Add your Gemini and ElevenLabs API keys to activate voice intelligence.</span>
+        </div>
+        <button id="openSettingsFromBanner" class="btn-cyan-pill" type="button">Configure APIs</button>
+      </div>
+
+      <!-- iPhone Install Hint -->
+      <div id="iosInstallBanner" class="ios-banner" hidden>
+        <span>Install <strong>ULTRON</strong> on iPhone: tap <strong>Share</strong> then <strong>Add to Home Screen</strong>.</span>
+        <button id="dismissIosBanner" class="icon-btn small" type="button" aria-label="Dismiss">&times;</button>
+      </div>
+
+      <!-- Center HUD Stage + Conversation -->
+      <main class="stage-container">
+        <section class="visualizer-stage" aria-label="Voice Visualizer">
+          <button id="orbButton" class="orb-button" type="button" aria-label="Toggle voice input">
+            <canvas id="visualizerCanvas" width="320" height="320"></canvas>
+            <div class="orb-center-label">
+              <span id="orbModeLabel">TAP TO SPEAK</span>
+            </div>
+          </button>
+
+          <div class="telemetry-row">
+            <span id="stateBadge" class="state-badge" data-state="idle">STANDBY</span>
+            <button id="stopSpeechBtn" class="stop-speech-btn" type="button" hidden>
+              <svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+              Stop Audio
+            </button>
+          </div>
+
+          <p id="liveTranscript" class="live-transcript" aria-live="polite" hidden></p>
+        </section>
+
+        <!-- Chat Transcript -->
+        <section id="chatStream" class="chat-stream" aria-label="Conversation">
+          <div id="emptyState" class="empty-state">
+            <p class="empty-kicker">NEURAL LINK READY</p>
+            <h1>How may I assist you?</h1>
+            <p class="empty-subtitle">Tap the core orb or microphone to speak, or enter a directive below.</p>
+            <div class="quick-prompts">
+              <button class="prompt-chip" type="button" data-prompt="Give me a concise status briefing on artificial intelligence today.">AI Briefing</button>
+              <button class="prompt-chip" type="button" data-prompt="Help me structure my top three priorities for deep work today.">Plan Priorities</button>
+              <button class="prompt-chip" type="button" data-prompt="Explain quantum entanglement in calm, intuitive terms.">Quantum Intuition</button>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- Bottom Control Dock -->
+      <footer class="control-dock">
+        <form id="chatForm" class="input-bar" autocomplete="off">
+          <input
+            id="textInput"
+            type="text"
+            placeholder="Transmit a message to ULTRON..."
+            maxlength="4000"
+            aria-label="Message input"
+          />
+          <button id="sendBtn" class="dock-btn send-btn" type="submit" aria-label="Send message" title="Send">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M22 2L11 13"/>
+              <path d="M22 2L15 22L11 13L2 9L22 2Z"/>
+            </svg>
+          </button>
+          <button id="micBtn" class="dock-btn mic-btn" type="button" aria-label="Start voice input" title="Voice Input (Space)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="9" y="2" width="6" height="11" rx="3"/>
+              <path d="M5 10a7 7 0 0 0 14 0"/>
+              <path d="M12 17v5M8 22h8"/>
+            </svg>
+          </button>
+        </form>
+        <div id="toastBar" class="toast-bar" role="status" aria-live="polite" hidden></div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span class="hud-label">SYSTEM CONFIGURATION</span>
+          <h2 id="settingsTitle">ULTRON Settings</h2>
+        </div>
+        <button id="closeSettingsBtn" class="icon-btn" type="button" aria-label="Close settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="settingsForm" class="modal-body">
+        <div class="security-note">
+          API keys are stored securely on the backend in <code>.env</code> and are never exposed in frontend JavaScript.
+        </div>
+
+        <!-- Gemini Section -->
+        <div class="settings-section">
+          <div class="section-head">
+            <h3>Gemini Neural Core</h3>
+            <span id="geminiStatusBadge" class="pill-badge muted">Checking...</span>
+          </div>
+
+          <label class="field">
+            <span>Gemini API Key <small id="geminiHintLabel"></small></span>
+            <div class="input-action-row">
+              <input id="geminiKeyInput" type="password" placeholder="Enter new GEMINI_API_KEY to set or replace" autocomplete="off" />
+              <button id="testGeminiBtn" class="btn-secondary small" type="button">Test</button>
+            </div>
+          </label>
+
+          <label class="field">
+            <span>Gemini Model</span>
+            <select id="geminiModelSelect"></select>
+          </label>
+        </div>
+
+        <!-- ElevenLabs Section -->
+        <div class="settings-section">
+          <div class="section-head">
+            <h3>ElevenLabs Voice Synthesis</h3>
+            <span id="elevenStatusBadge" class="pill-badge muted">Checking...</span>
+          </div>
+
+          <label class="field">
+            <span>ElevenLabs API Key <small id="elevenHintLabel"></small></span>
+            <div class="input-action-row">
+              <input id="elevenKeyInput" type="password" placeholder="Enter new ELEVENLABS_API_KEY to set or replace" autocomplete="off" />
+              <button id="testElevenBtn" class="btn-secondary small" type="button">Test</button>
+            </div>
+          </label>
+
+          <div class="two-col">
+            <label class="field">
+              <span>Voice</span>
+              <select id="settingsVoiceSelect"></select>
+            </label>
+            <label class="field">
+              <span>Synthesis Model</span>
+              <select id="elevenModelSelect"></select>
+            </label>
+          </div>
+
+          <div class="two-col">
+            <label class="field">
+              <span>Stability: <strong id="stabilityVal">0.50</strong></span>
+              <input id="stabilityRange" type="range" min="0" max="1" step="0.05" value="0.5" />
+            </label>
+            <label class="field">
+              <span>Similarity Boost: <strong id="similarityVal">0.75</strong></span>
+              <input id="similarityRange" type="range" min="0" max="1" step="0.05" value="0.75" />
+            </label>
+          </div>
+
+          <div class="inline-actions">
+            <button id="previewVoiceBtn" class="btn-secondary small" type="button">Preview Voice</button>
+          </div>
+        </div>
+
+        <!-- Speech & Personality Section -->
+        <div class="settings-section">
+          <div class="section-head">
+            <h3>Behavior &amp; Speech Input</h3>
+          </div>
+
+          <div class="two-col">
+            <label class="field">
+              <span>Personality Matrix</span>
+              <select id="personalitySelect">
+                <option value="tactical">Tactical &amp; Composed (Default)</option>
+                <option value="concise">Ultra-Concise HUD</option>
+                <option value="analytical">Deep Analytical</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>Voice Input Mode</span>
+              <select id="sttModeSelect">
+                <option value="auto">Auto (Browser Speech + Server Fallback)</option>
+                <option value="browser">Browser Speech Recognition</option>
+                <option value="server">Server Audio STT (Best for iOS PWA)</option>
+              </select>
+            </label>
+          </div>
+
+          <label class="toggle-row">
+            <input id="autoSpeakCheckbox" type="checkbox" checked />
+            <span>Automatically speak ULTRON responses via ElevenLabs</span>
+          </label>
+        </div>
+
+        <div id="settingsTestOutput" class="test-output" hidden></div>
+
+        <div class="modal-footer">
+          <button id="cancelSettingsBtn" class="btn-ghost" type="button">Cancel</button>
+          <button id="saveSettingsBtn" class="btn-cyan-solid" type="submit">Save Configuration</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Access Passcode Gate (shown only when ULTRON_ACCESS_TOKEN is set on server) -->
+  <div id="authModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <div class="modal-card" style="max-width: 420px;">
+      <div class="modal-header">
+        <div>
+          <span class="hud-label">SECURITY CLEARANCE</span>
+          <h2 id="authTitle">Authorize ULTRON Link</h2>
+        </div>
+      </div>
+      <form id="authForm" class="modal-body">
+        <div class="security-note">
+          This ULTRON deployment is passcode-protected. Enter your <code>ULTRON_ACCESS_TOKEN</code> to unlock voice and neural access on this device.
+        </div>
+        <label class="field">
+          <span>Access Passcode</span>
+          <input id="authPasscodeInput" type="password" placeholder="Enter access passcode" autocomplete="current-password" required />
+        </label>
+        <div id="authErrorOutput" class="test-output" hidden></div>
+        <div class="modal-footer">
+          <button id="authSubmitBtn" class="btn-cyan-solid full-width" type="submit">Authenticate</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="/static/js/app.js"></script>
+</body>
+</html>
