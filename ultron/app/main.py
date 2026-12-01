@@ -20,15 +20,15 @@ from app.auth import (
     require_auth,
     verify_passcode,
 )
+from app.cartesia_service import (
+    list_voices,
+    synthesize_speech,
+    test_cartesia_connection,
+)
 from app.config import (
     get_public_settings,
     get_runtime_config,
     update_settings,
-)
-from app.elevenlabs_service import (
-    list_voices,
-    synthesize_speech,
-    test_elevenlabs_connection,
 )
 from app.gemini_service import (
     generate_reply,
@@ -83,24 +83,24 @@ class TTSRequest(BaseModel):
     text: str = Field(..., min_length=1, max_length=4000)
     voice_id: str | None = Field(default=None, max_length=80)
     model_id: str | None = Field(default=None, max_length=80)
-    stability: float | None = Field(default=None, ge=0.0, le=1.0)
-    similarity_boost: float | None = Field(default=None, ge=0.0, le=1.0)
+    speed: float | None = Field(default=None, ge=0.6, le=1.5)
+    volume: float | None = Field(default=None, ge=0.5, le=2.0)
 
 
 class SettingsUpdateRequest(BaseModel):
     gemini_api_key: str | None = Field(default=None, max_length=256)
-    elevenlabs_api_key: str | None = Field(default=None, max_length=256)
+    cartesia_api_key: str | None = Field(default=None, max_length=256)
     clear_gemini_key: bool = False
-    clear_elevenlabs_key: bool = False
+    clear_cartesia_key: bool = False
     gemini_model: str | None = Field(default=None, max_length=80)
-    elevenlabs_voice_id: str | None = Field(default=None, max_length=80)
-    elevenlabs_model_id: str | None = Field(default=None, max_length=80)
-    elevenlabs_stability: float | None = Field(default=None, ge=0.0, le=1.0)
-    elevenlabs_similarity_boost: float | None = Field(default=None, ge=0.0, le=1.0)
+    cartesia_voice_id: str | None = Field(default=None, max_length=80)
+    cartesia_model_id: str | None = Field(default=None, max_length=80)
+    cartesia_speed: float | None = Field(default=None, ge=0.6, le=1.5)
+    cartesia_volume: float | None = Field(default=None, ge=0.5, le=2.0)
 
 
 class TestConnectionRequest(BaseModel):
-    provider: Literal["all", "gemini", "elevenlabs"] = "all"
+    provider: Literal["all", "gemini", "cartesia"] = "all"
 
 
 class AuthLoginRequest(BaseModel):
@@ -200,7 +200,7 @@ async def voices_endpoint() -> dict[str, object]:
     try:
         data = await list_voices()
         cfg = get_runtime_config()
-        data["selected_voice_id"] = cfg["elevenlabs_voice_id"]
+        data["selected_voice_id"] = cfg["cartesia_voice_id"]
         return data
     except Exception as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
@@ -213,8 +213,8 @@ async def tts_endpoint(payload: TTSRequest) -> Response:
             text=payload.text,
             voice_id=payload.voice_id,
             model_id=payload.model_id,
-            stability=payload.stability,
-            similarity_boost=payload.similarity_boost,
+            speed=payload.speed,
+            volume=payload.volume,
         )
         return Response(
             content=audio_bytes,
@@ -224,7 +224,7 @@ async def tts_endpoint(payload: TTSRequest) -> Response:
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     except Exception as exc:
-        raise HTTPException(status_code=502, detail=f"ElevenLabs TTS failed: {exc}") from exc
+        raise HTTPException(status_code=502, detail=f"Cartesia TTS failed: {exc}") from exc
 
 
 @app.get("/api/settings", dependencies=[Depends(require_auth)])
@@ -249,8 +249,8 @@ async def test_settings_endpoint(payload: TestConnectionRequest) -> dict[str, ob
     results: dict[str, object] = {}
     if payload.provider in ("all", "gemini"):
         results["gemini"] = await test_gemini_connection()
-    if payload.provider in ("all", "elevenlabs"):
-        results["elevenlabs"] = await test_elevenlabs_connection()
+    if payload.provider in ("all", "cartesia"):
+        results["cartesia"] = await test_cartesia_connection()
     return results
 
 

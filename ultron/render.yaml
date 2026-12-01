@@ -7,7 +7,7 @@ services:
     envVars:
       - key: GEMINI_API_KEY
         sync: false
-      - key: ELEVENLABS_API_KEY
+      - key: CARTESIA_API_KEY
         sync: false
       - key: ULTRON_ACCESS_TOKEN
         generateValue: true
@@ -15,7 +15,7 @@ services:
         generateValue: true
       - key: GEMINI_MODEL
         value: gemini-3.5-flash-lite
-      - key: ELEVENLABS_VOICE_ID
-        value: JBFqnCBsd6RMkjVDRZzb
-      - key: ELEVENLABS_MODEL_ID
-        value: eleven_flash_v2_5
+      - key: CARTESIA_VOICE_ID
+        value: 47c38ca4-5f35-497b-b1a3-415245fb35e1
+      - key: CARTESIA_MODEL_ID
+        value: sonic-3

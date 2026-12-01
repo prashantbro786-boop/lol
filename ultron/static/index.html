@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#050b16" />
-  <meta name="description" content="ULTRON — Futuristic AI voice assistant powered by Gemini and ElevenLabs." />
+  <meta name="theme-color" content="#0d0306" />
+  <meta name="description" content="ULTRON — Futuristic AI voice assistant powered by Gemini and Cartesia." />
 
   <!-- iOS & Mobile PWA Support -->
   <meta name="mobile-web-app-capable" content="yes" />
@@ -79,9 +79,9 @@
         </div>
 
         <div class="top-right">
-          <div class="voice-picker-wrap" title="Select ElevenLabs Voice">
+          <div class="voice-picker-wrap" title="Select Cartesia Voice">
             <select id="headerVoiceSelect" class="voice-select" aria-label="Select voice">
-              <option value="JBFqnCBsd6RMkjVDRZzb">George</option>
+              <option value="47c38ca4-5f35-497b-b1a3-415245fb35e1">Daniel</option>
             </select>
           </div>
 
@@ -111,7 +111,7 @@
       <div id="configBanner" class="config-banner" hidden>
         <div class="config-banner-text">
           <strong>Configuration Required:</strong>
-          <span id="configBannerMsg">Add your Gemini and ElevenLabs API keys to activate voice intelligence.</span>
+          <span id="configBannerMsg">Add your Gemini and Cartesia API keys to activate voice intelligence.</span>
         </div>
         <button id="openSettingsFromBanner" class="btn-cyan-pill" type="button">Configure APIs</button>
       </div>
@@ -226,18 +226,18 @@
           </label>
         </div>
 
-        <!-- ElevenLabs Section -->
+        <!-- Cartesia Section -->
         <div class="settings-section">
           <div class="section-head">
-            <h3>ElevenLabs Voice Synthesis</h3>
-            <span id="elevenStatusBadge" class="pill-badge muted">Checking...</span>
+            <h3>Cartesia Voice Synthesis</h3>
+            <span id="cartesiaStatusBadge" class="pill-badge muted">Checking...</span>
           </div>
 
           <label class="field">
-            <span>ElevenLabs API Key <small id="elevenHintLabel"></small></span>
+            <span>Cartesia API Key <small id="cartesiaHintLabel"></small></span>
             <div class="input-action-row">
-              <input id="elevenKeyInput" type="password" placeholder="Enter new ELEVENLABS_API_KEY to set or replace" autocomplete="off" />
-              <button id="testElevenBtn" class="btn-secondary small" type="button">Test</button>
+              <input id="cartesiaKeyInput" type="password" placeholder="Enter new CARTESIA_API_KEY to set or replace" autocomplete="off" />
+              <button id="testCartesiaBtn" class="btn-secondary small" type="button">Test</button>
             </div>
           </label>
 
@@ -248,18 +248,18 @@
             </label>
             <label class="field">
               <span>Synthesis Model</span>
-              <select id="elevenModelSelect"></select>
+              <select id="cartesiaModelSelect"></select>
             </label>
           </div>
 
           <div class="two-col">
             <label class="field">
-              <span>Stability: <strong id="stabilityVal">0.50</strong></span>
-              <input id="stabilityRange" type="range" min="0" max="1" step="0.05" value="0.5" />
+              <span>Speech Speed: <strong id="speedVal">1.00</strong></span>
+              <input id="speedRange" type="range" min="0.6" max="1.5" step="0.05" value="1.0" />
             </label>
             <label class="field">
-              <span>Similarity Boost: <strong id="similarityVal">0.75</strong></span>
-              <input id="similarityRange" type="range" min="0" max="1" step="0.05" value="0.75" />
+              <span>Voice Volume: <strong id="volumeVal">1.00</strong></span>
+              <input id="volumeRange" type="range" min="0.5" max="2.0" step="0.05" value="1.0" />
             </label>
           </div>
 
@@ -296,7 +296,7 @@
 
           <label class="toggle-row">
             <input id="autoSpeakCheckbox" type="checkbox" checked />
-            <span>Automatically speak ULTRON responses via ElevenLabs</span>
+            <span>Automatically speak ULTRON responses via Cartesia</span>
           </label>
         </div>
 

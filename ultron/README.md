@@ -1,20 +1,20 @@
 # ULTRON — Futuristic AI Voice Assistant
 
-A responsive, installable PWA voice assistant inspired by Iron Man's HUD AI interfaces, built with a dark navy/cyan glowing aesthetic, **Google Gemini** for intelligence, and **ElevenLabs** for realistic speech synthesis.
+A responsive, installable PWA voice assistant inspired by Iron Man / Avengers HUD AI interfaces, built with an obsidian/crimson glowing aesthetic, **Google Gemini** for intelligence, and **Cartesia Sonic** for ultra-low-latency realistic speech synthesis.
 
 ## Features
 
 - **Voice & Text Input**: Tap the glowing HUD orb or microphone button to speak, or type in the bottom dock.
 - **Dual-Mode Speech Recognition**: Uses Browser Web Speech API (`SpeechRecognition`) on desktop/mobile Safari, with automatic or selectable **Server Audio STT** (recorded audio transcribed by Gemini) for iOS standalone PWAs and unsupported browsers.
-- **ElevenLabs Realistic Voice**: Speaks every response aloud with selectable ElevenLabs voices, low-latency `eleven_flash_v2_5` synthesis, voice stability/similarity tuning, mute toggle, and per-message replay.
+- **Cartesia Sonic Realistic Voice**: Speaks every response aloud with selectable Cartesia voices, low-latency `sonic-3` synthesis, speech speed/volume tuning, mute toggle, and per-message replay.
 - **Futuristic Circular Visualizer**: Canvas-based concentric HUD arc reactor and radial frequency bars reacting to listening, thinking, and speaking states.
 - **Conversation History**: Local session management (new session, switch, delete, clear, export `.txt` transcript).
-- **Secure Backend Settings**: Configure and test your Gemini and ElevenLabs API keys directly from the Settings UI—keys are persisted server-side in `.env` and never exposed in frontend JavaScript.
+- **Secure Backend Settings**: Configure and test your Gemini and Cartesia API keys directly from the Settings UI—keys are persisted server-side in `.env` and never exposed in frontend JavaScript.
 - **iPhone & Desktop PWA**: Installable via "Add to Home Screen" on iOS Safari and desktop Chromium browsers.
 
 ## Security Architecture
 
-- API keys (`GEMINI_API_KEY`, `ELEVENLABS_API_KEY`) are stored exclusively in environment variables / `.env` on the backend.
+- API keys (`GEMINI_API_KEY`, `CARTESIA_API_KEY`) are stored exclusively in environment variables / `.env` on the backend.
 - The frontend never receives raw API keys (`GET /api/settings` returns only masked `••••1234` hints and boolean status flags).
 - No AI response is ever executed as code or shell commands.
 - CSP, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, and strict Pydantic validation are enforced on all endpoints.
@@ -32,7 +32,7 @@ A responsive, installable PWA voice assistant inspired by Iron Man's HUD AI inte
    ```
    Edit `.env` and set your keys:
    - `GEMINI_API_KEY` — from [Google AI Studio](https://aistudio.google.com/apikey)
-   - `ELEVENLABS_API_KEY` — from [ElevenLabs API Keys](https://elevenlabs.io/app/settings/api-keys)
+   - `CARTESIA_API_KEY` — from [Cartesia Play Keys](https://play.cartesia.ai/keys)
 
 3. **Start the server**:
    ```powershell
@@ -50,7 +50,7 @@ iOS Safari requires **HTTPS** for both PWA installation and microphone access on
 1. **Protect your deployment with a passcode**: Set `ULTRON_ACCESS_TOKEN` (and optionally `ULTRON_SESSION_SECRET`) in your host's environment variables or `.env`. Anyone opening the URL will be prompted for your passcode once, stored as a signed `HttpOnly; Secure; SameSite=Lax` cookie.
 2. **Option A — Cloud Deploy (Render / Railway / Fly.io)**:
    - This repository includes a non-root [Dockerfile](Dockerfile) and [render.yaml](render.yaml).
-   - Push to a **private** Git repository (never commit `.env`), connect it to Render or Railway, and set `GEMINI_API_KEY`, `ELEVENLABS_API_KEY`, and `ULTRON_ACCESS_TOKEN` in the platform's Environment Variables dashboard.
+   - Push to a **private** Git repository (never commit `.env`), connect it to Render or Railway, and set `GEMINI_API_KEY`, `CARTESIA_API_KEY`, and `ULTRON_ACCESS_TOKEN` in the platform's Environment Variables dashboard.
 3. **Option B — Instant HTTPS Tunnel from your PC**:
    - Set `ULTRON_ACCESS_TOKEN` in `.env`, start `.\.venv\Scripts\python.exe run.py`, and run `cloudflared tunnel --url http://localhost:8000` (or Tailscale Serve).
 4. **Add to iPhone Home Screen (Safari)**:

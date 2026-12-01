@@ -1,5 +1,5 @@
 /**
- * Futuristic circular HUD voice visualizer for ULTRON.
+ * Futuristic circular HUD voice visualizer for ULTRON (Avengers crimson theme).
  * Supports idle, listening, thinking, speaking, and error states,
  * driven by Web Audio AnalyserNode when available or smooth harmonic synthesis.
  */
@@ -49,7 +49,6 @@ export class HudVisualizer {
       return Math.min(1, sum / (limit * 165));
     }
 
-    // Harmonic fallback when Web Speech API runs without raw audio buffer access
     if (this.state === "listening") {
       return 0.25 + 0.16 * Math.sin(this.phase * 4.5) + 0.08 * Math.cos(this.phase * 9.2);
     }
@@ -65,15 +64,15 @@ export class HudVisualizer {
   _palette() {
     switch (this.state) {
       case "listening":
-        return { primary: "#38f9ff", secondary: "#00c8ff", core: "rgba(56, 249, 255, 0.28)" };
+        return { primary: "#ff5c6c", secondary: "#ff1f38", core: "rgba(255, 46, 67, 0.36)" };
       case "thinking":
-        return { primary: "#6aa8ff", secondary: "#2979ff", core: "rgba(77, 136, 255, 0.26)" };
+        return { primary: "#ff7a45", secondary: "#d91b2e", core: "rgba(255, 92, 51, 0.3)" };
       case "speaking":
-        return { primary: "#7ef9ff", secondary: "#2ee59d", core: "rgba(0, 229, 255, 0.32)" };
+        return { primary: "#ff9a8b", secondary: "#ff2e43", core: "rgba(255, 64, 80, 0.38)" };
       case "error":
-        return { primary: "#ff6b85", secondary: "#ff3b5c", core: "rgba(255, 92, 122, 0.22)" };
+        return { primary: "#ffb347", secondary: "#ff2e43", core: "rgba(255, 140, 66, 0.26)" };
       default:
-        return { primary: "#00e5ff", secondary: "#2979ff", core: "rgba(0, 229, 255, 0.16)" };
+        return { primary: "#ff2e43", secondary: "#b80d22", core: "rgba(255, 46, 67, 0.2)" };
     }
   }
 
@@ -97,11 +96,11 @@ export class HudVisualizer {
 
     ctx.clearRect(0, 0, size, size);
 
-    // Ambient core halo
+    // Ambient crimson core halo
     const haloRadius = size * (0.31 + level * 0.12);
     const halo = ctx.createRadialGradient(cx, cy, size * 0.05, cx, cy, haloRadius);
     halo.addColorStop(0, colors.core);
-    halo.addColorStop(0.65, "rgba(41, 121, 255, 0.08)");
+    halo.addColorStop(0.65, "rgba(184, 13, 34, 0.1)");
     halo.addColorStop(1, "rgba(0, 0, 0, 0)");
     ctx.fillStyle = halo;
     ctx.beginPath();
@@ -113,7 +112,7 @@ export class HudVisualizer {
     ctx.save();
     ctx.translate(cx, cy);
     ctx.rotate(this.phase * 0.35);
-    ctx.strokeStyle = "rgba(0, 229, 255, 0.24)";
+    ctx.strokeStyle = "rgba(255, 46, 67, 0.28)";
     ctx.lineWidth = 1.2;
     ctx.setLineDash([3, 7]);
     ctx.beginPath();
@@ -121,15 +120,15 @@ export class HudVisualizer {
     ctx.stroke();
     ctx.restore();
 
-    // Counter-rotating HUD arc segments
+    // Counter-rotating Ultron HUD arc segments
     const midR = size * 0.385;
     ctx.save();
     ctx.translate(cx, cy);
     ctx.rotate(-this.phase * 0.8);
     ctx.strokeStyle = colors.secondary;
-    ctx.lineWidth = 2;
-    ctx.shadowColor = colors.secondary;
-    ctx.shadowBlur = 10;
+    ctx.lineWidth = 2.2;
+    ctx.shadowColor = colors.primary;
+    ctx.shadowBlur = 12;
     for (let i = 0; i < 3; i += 1) {
       const start = i * ((Math.PI * 2) / 3) + 0.18;
       ctx.beginPath();
@@ -147,7 +146,7 @@ export class HudVisualizer {
     ctx.lineCap = "round";
     ctx.lineWidth = 2;
     ctx.shadowColor = colors.primary;
-    ctx.shadowBlur = 8;
+    ctx.shadowBlur = 9;
 
     for (let i = 0; i < barCount; i += 1) {
       const angle = (i / barCount) * Math.PI * 2 - Math.PI / 2;
@@ -174,17 +173,17 @@ export class HudVisualizer {
     }
     ctx.restore();
 
-    // Inner core circle
+    // Inner obsidian core circle with scarlet ring
     const coreR = size * (0.215 + level * 0.025);
     ctx.save();
     ctx.beginPath();
     ctx.arc(cx, cy, coreR, 0, Math.PI * 2);
-    ctx.fillStyle = "rgba(6, 15, 30, 0.88)";
+    ctx.fillStyle = "rgba(16, 4, 8, 0.9)";
     ctx.fill();
     ctx.lineWidth = 2;
     ctx.strokeStyle = colors.primary;
     ctx.shadowColor = colors.primary;
-    ctx.shadowBlur = 16;
+    ctx.shadowBlur = 18;
     ctx.stroke();
     ctx.restore();
   }

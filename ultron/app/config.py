@@ -18,7 +18,7 @@ load_dotenv(dotenv_path=ENV_PATH, override=False)
 PLACEHOLDER_VALUES = {
     "",
     "your_gemini_api_key_here",
-    "your_elevenlabs_api_key_here",
+    "your_cartesia_api_key_here",
     "changeme",
 }
 
@@ -30,10 +30,9 @@ DEFAULT_GEMINI_MODELS = [
     {"id": "gemini-4-argon", "label": "Gemini 4 Argon (Reasoning)"},
 ]
 
-DEFAULT_ELEVENLABS_MODELS = [
-    {"id": "eleven_flash_v2_5", "label": "Eleven Flash v2.5 (Ultra Low Latency)"},
-    {"id": "eleven_turbo_v2_5", "label": "Eleven Turbo v2.5 (Balanced)"},
-    {"id": "eleven_multilingual_v2", "label": "Eleven Multilingual v2 (Expressive)"},
+DEFAULT_CARTESIA_MODELS = [
+    {"id": "sonic-3", "label": "Cartesia Sonic 3 (Ultra Fast & Realistic)"},
+    {"id": "sonic-latest", "label": "Cartesia Sonic Latest"},
 ]
 
 SAFE_ID_RE = re.compile(r"^[A-Za-z0-9._-]{2,80}$")
@@ -57,7 +56,7 @@ def mask_key(value: str | None) -> str:
     return f"••••••••{cleaned[-4:]}"
 
 
-def _parse_float(raw: str | None, default: float, min_val: float = 0.0, max_val: float = 1.0) -> float:
+def _parse_float(raw: str | None, default: float, min_val: float = 0.0, max_val: float = 2.0) -> float:
     try:
         val = float(raw) if raw is not None else default
     except (TypeError, ValueError):
@@ -74,8 +73,8 @@ def get_gemini_api_key() -> str:
     return val if is_real_key(val) else ""
 
 
-def get_elevenlabs_api_key() -> str:
-    val = get_env_str("ELEVENLABS_API_KEY")
+def get_cartesia_api_key() -> str:
+    val = get_env_str("CARTESIA_API_KEY")
     return val if is_real_key(val) else ""
 
 
@@ -83,31 +82,32 @@ def get_runtime_config() -> dict[str, Any]:
     """Internal server-side runtime configuration (never serialize raw keys to clients)."""
     return {
         "gemini_model": get_env_str("GEMINI_MODEL", "gemini-3.5-flash-lite") or "gemini-3.5-flash-lite",
-        "elevenlabs_voice_id": get_env_str("ELEVENLABS_VOICE_ID", "JBFqnCBsd6RMkjVDRZzb") or "JBFqnCBsd6RMkjVDRZzb",
-        "elevenlabs_model_id": get_env_str("ELEVENLABS_MODEL_ID", "eleven_flash_v2_5") or "eleven_flash_v2_5",
-        "elevenlabs_stability": _parse_float(os.environ.get("ELEVENLABS_STABILITY"), 0.5),
-        "elevenlabs_similarity_boost": _parse_float(os.environ.get("ELEVENLABS_SIMILARITY_BOOST"), 0.75),
+        "cartesia_voice_id": get_env_str("CARTESIA_VOICE_ID", "47c38ca4-5f35-497b-b1a3-415245fb35e1")
+        or "47c38ca4-5f35-497b-b1a3-415245fb35e1",
+        "cartesia_model_id": get_env_str("CARTESIA_MODEL_ID", "sonic-3") or "sonic-3",
+        "cartesia_speed": _parse_float(os.environ.get("CARTESIA_SPEED"), 1.0, 0.6, 1.5),
+        "cartesia_volume": _parse_float(os.environ.get("CARTESIA_VOLUME"), 1.0, 0.5, 2.0),
     }
 
 
 def get_public_settings() -> dict[str, Any]:
     """Return safe configuration metadata for the frontend Settings view."""
     gemini_key = get_env_str("GEMINI_API_KEY")
-    eleven_key = get_env_str("ELEVENLABS_API_KEY")
+    cartesia_key = get_env_str("CARTESIA_API_KEY")
     cfg = get_runtime_config()
 
     return {
         "gemini_configured": is_real_key(gemini_key),
         "gemini_key_hint": mask_key(gemini_key),
-        "elevenlabs_configured": is_real_key(eleven_key),
-        "elevenlabs_key_hint": mask_key(eleven_key),
+        "cartesia_configured": is_real_key(cartesia_key),
+        "cartesia_key_hint": mask_key(cartesia_key),
         "gemini_model": cfg["gemini_model"],
-        "elevenlabs_voice_id": cfg["elevenlabs_voice_id"],
-        "elevenlabs_model_id": cfg["elevenlabs_model_id"],
-        "elevenlabs_stability": cfg["elevenlabs_stability"],
-        "elevenlabs_similarity_boost": cfg["elevenlabs_similarity_boost"],
+        "cartesia_voice_id": cfg["cartesia_voice_id"],
+        "cartesia_model_id": cfg["cartesia_model_id"],
+        "cartesia_speed": cfg["cartesia_speed"],
+        "cartesia_volume": cfg["cartesia_volume"],
         "available_gemini_models": DEFAULT_GEMINI_MODELS,
-        "available_elevenlabs_models": DEFAULT_ELEVENLABS_MODELS,
+        "available_cartesia_models": DEFAULT_CARTESIA_MODELS,
     }
 
 
@@ -133,18 +133,18 @@ def update_settings(payload: dict[str, Any]) -> dict[str, Any]:
             raise ValueError("Gemini API key appears too short.")
         _persist_env_var("GEMINI_API_KEY", clean_key)
 
-    if payload.get("clear_elevenlabs_key"):
-        _persist_env_var("ELEVENLABS_API_KEY", "")
-    elif isinstance(payload.get("elevenlabs_api_key"), str) and payload["elevenlabs_api_key"].strip():
-        clean_key = _sanitize_single_line(payload["elevenlabs_api_key"])
+    if payload.get("clear_cartesia_key"):
+        _persist_env_var("CARTESIA_API_KEY", "")
+    elif isinstance(payload.get("cartesia_api_key"), str) and payload["cartesia_api_key"].strip():
+        clean_key = _sanitize_single_line(payload["cartesia_api_key"])
         if len(clean_key) < 8:
-            raise ValueError("ElevenLabs API key appears too short.")
-        _persist_env_var("ELEVENLABS_API_KEY", clean_key)
+            raise ValueError("Cartesia API key appears too short.")
+        _persist_env_var("CARTESIA_API_KEY", clean_key)
 
     for field, env_key in (
         ("gemini_model", "GEMINI_MODEL"),
-        ("elevenlabs_voice_id", "ELEVENLABS_VOICE_ID"),
-        ("elevenlabs_model_id", "ELEVENLABS_MODEL_ID"),
+        ("cartesia_voice_id", "CARTESIA_VOICE_ID"),
+        ("cartesia_model_id", "CARTESIA_MODEL_ID"),
     ):
         val = payload.get(field)
         if isinstance(val, str) and val.strip():
@@ -153,12 +153,12 @@ def update_settings(payload: dict[str, Any]) -> dict[str, Any]:
                 raise ValueError(f"Invalid identifier format for {field}.")
             _persist_env_var(env_key, clean_val)
 
-    if payload.get("elevenlabs_stability") is not None:
-        stability = _parse_float(str(payload["elevenlabs_stability"]), 0.5)
-        _persist_env_var("ELEVENLABS_STABILITY", f"{stability:.2f}")
+    if payload.get("cartesia_speed") is not None:
+        speed = _parse_float(str(payload["cartesia_speed"]), 1.0, 0.6, 1.5)
+        _persist_env_var("CARTESIA_SPEED", f"{speed:.2f}")
 
-    if payload.get("elevenlabs_similarity_boost") is not None:
-        similarity = _parse_float(str(payload["elevenlabs_similarity_boost"]), 0.75)
-        _persist_env_var("ELEVENLABS_SIMILARITY_BOOST", f"{similarity:.2f}")
+    if payload.get("cartesia_volume") is not None:
+        volume = _parse_float(str(payload["cartesia_volume"]), 1.0, 0.5, 2.0)
+        _persist_env_var("CARTESIA_VOLUME", f"{volume:.2f}")
 
     return get_public_settings()

@@ -57,23 +57,23 @@ const els = {
   cancelSettingsBtn: document.getElementById("cancelSettingsBtn"),
   settingsForm: document.getElementById("settingsForm"),
   geminiStatusBadge: document.getElementById("geminiStatusBadge"),
-  elevenStatusBadge: document.getElementById("elevenStatusBadge"),
+  cartesiaStatusBadge: document.getElementById("cartesiaStatusBadge"),
   geminiHintLabel: document.getElementById("geminiHintLabel"),
-  elevenHintLabel: document.getElementById("elevenHintLabel"),
+  cartesiaHintLabel: document.getElementById("cartesiaHintLabel"),
   geminiKeyInput: document.getElementById("geminiKeyInput"),
-  elevenKeyInput: document.getElementById("elevenKeyInput"),
+  cartesiaKeyInput: document.getElementById("cartesiaKeyInput"),
   geminiModelSelect: document.getElementById("geminiModelSelect"),
   settingsVoiceSelect: document.getElementById("settingsVoiceSelect"),
-  elevenModelSelect: document.getElementById("elevenModelSelect"),
-  stabilityRange: document.getElementById("stabilityRange"),
-  similarityRange: document.getElementById("similarityRange"),
-  stabilityVal: document.getElementById("stabilityVal"),
-  similarityVal: document.getElementById("similarityVal"),
+  cartesiaModelSelect: document.getElementById("cartesiaModelSelect"),
+  speedRange: document.getElementById("speedRange"),
+  volumeRange: document.getElementById("volumeRange"),
+  speedVal: document.getElementById("speedVal"),
+  volumeVal: document.getElementById("volumeVal"),
   personalitySelect: document.getElementById("personalitySelect"),
   sttModeSelect: document.getElementById("sttModeSelect"),
   autoSpeakCheckbox: document.getElementById("autoSpeakCheckbox"),
   testGeminiBtn: document.getElementById("testGeminiBtn"),
-  testElevenBtn: document.getElementById("testElevenBtn"),
+  testCartesiaBtn: document.getElementById("testCartesiaBtn"),
   previewVoiceBtn: document.getElementById("previewVoiceBtn"),
   settingsTestOutput: document.getElementById("settingsTestOutput"),
 
@@ -247,9 +247,9 @@ async function speakText(text, force = false) {
   if (!text || (!force && (state.prefs.muted || !state.prefs.autoSpeak))) {
     return;
   }
-  if (state.settings && !state.settings.elevenlabs_configured) {
+  if (state.settings && !state.settings.cartesia_configured) {
     if (force) {
-      showToast("ElevenLabs API key is required for voice synthesis.", true);
+      showToast("Cartesia API key is required for voice synthesis.", true);
     }
     return;
   }
@@ -753,7 +753,7 @@ async function refreshSystemConfig() {
     if (voicesRes.ok) {
       const voiceData = await voicesRes.json();
       state.voices = voiceData.voices || [];
-      populateVoiceSelects(state.voices, state.settings?.elevenlabs_voice_id || voiceData.selected_voice_id);
+      populateVoiceSelects(state.voices, state.settings?.cartesia_voice_id || voiceData.selected_voice_id);
     }
   } catch (err) {
     els.statusDot.className = "status-dot danger";
@@ -763,7 +763,7 @@ async function refreshSystemConfig() {
 }
 
 function applySettingsToUI(cfg) {
-  const ready = cfg.gemini_configured && cfg.elevenlabs_configured;
+  const ready = cfg.gemini_configured && cfg.cartesia_configured;
   if (ready) {
     els.statusDot.className = "status-dot";
     els.statusText.textContent = "SYSTEM ONLINE";
@@ -777,7 +777,7 @@ function applySettingsToUI(cfg) {
 
     const missing = [];
     if (!cfg.gemini_configured) missing.push("Gemini API key");
-    if (!cfg.elevenlabs_configured) missing.push("ElevenLabs API key");
+    if (!cfg.cartesia_configured) missing.push("Cartesia API key");
     els.configBannerMsg.textContent = `Configure ${missing.join(" and ")} in Settings to enable full voice operation.`;
   }
 
@@ -786,19 +786,19 @@ function applySettingsToUI(cfg) {
   els.geminiStatusBadge.className = `pill-badge ${cfg.gemini_configured ? "ok" : "warn"}`;
   els.geminiHintLabel.textContent = cfg.gemini_key_hint ? `(${cfg.gemini_key_hint})` : "";
 
-  els.elevenStatusBadge.textContent = cfg.elevenlabs_configured ? "Configured" : "Missing";
-  els.elevenStatusBadge.className = `pill-badge ${cfg.elevenlabs_configured ? "ok" : "warn"}`;
-  els.elevenHintLabel.textContent = cfg.elevenlabs_key_hint ? `(${cfg.elevenlabs_key_hint})` : "";
+  els.cartesiaStatusBadge.textContent = cfg.cartesia_configured ? "Configured" : "Missing";
+  els.cartesiaStatusBadge.className = `pill-badge ${cfg.cartesia_configured ? "ok" : "warn"}`;
+  els.cartesiaHintLabel.textContent = cfg.cartesia_key_hint ? `(${cfg.cartesia_key_hint})` : "";
 
   // Models
   populateModelSelect(els.geminiModelSelect, cfg.available_gemini_models || [], cfg.gemini_model);
-  populateModelSelect(els.elevenModelSelect, cfg.available_elevenlabs_models || [], cfg.elevenlabs_model_id);
+  populateModelSelect(els.cartesiaModelSelect, cfg.available_cartesia_models || [], cfg.cartesia_model_id);
 
   // Sliders
-  els.stabilityRange.value = cfg.elevenlabs_stability ?? 0.5;
-  els.stabilityVal.textContent = Number(els.stabilityRange.value).toFixed(2);
-  els.similarityRange.value = cfg.elevenlabs_similarity_boost ?? 0.75;
-  els.similarityVal.textContent = Number(els.similarityRange.value).toFixed(2);
+  els.speedRange.value = cfg.cartesia_speed ?? 1.0;
+  els.speedVal.textContent = Number(els.speedRange.value).toFixed(2);
+  els.volumeRange.value = cfg.cartesia_volume ?? 1.0;
+  els.volumeVal.textContent = Number(els.volumeRange.value).toFixed(2);
 
   // Client preferences
   els.personalitySelect.value = state.prefs.personality;
@@ -845,17 +845,17 @@ async function saveSettingsForm(event) {
 
   const payload = {
     gemini_model: els.geminiModelSelect.value,
-    elevenlabs_voice_id: els.settingsVoiceSelect.value,
-    elevenlabs_model_id: els.elevenModelSelect.value,
-    elevenlabs_stability: parseFloat(els.stabilityRange.value),
-    elevenlabs_similarity_boost: parseFloat(els.similarityRange.value),
+    cartesia_voice_id: els.settingsVoiceSelect.value,
+    cartesia_model_id: els.cartesiaModelSelect.value,
+    cartesia_speed: parseFloat(els.speedRange.value),
+    cartesia_volume: parseFloat(els.volumeRange.value),
   };
 
   if (els.geminiKeyInput.value.trim()) {
     payload.gemini_api_key = els.geminiKeyInput.value.trim();
   }
-  if (els.elevenKeyInput.value.trim()) {
-    payload.elevenlabs_api_key = els.elevenKeyInput.value.trim();
+  if (els.cartesiaKeyInput.value.trim()) {
+    payload.cartesia_api_key = els.cartesiaKeyInput.value.trim();
   }
 
   try {
@@ -871,7 +871,7 @@ async function saveSettingsForm(event) {
 
     // Never keep secret input values in DOM after saving
     els.geminiKeyInput.value = "";
-    els.elevenKeyInput.value = "";
+    els.cartesiaKeyInput.value = "";
 
     state.prefs.personality = els.personalitySelect.value;
     state.prefs.sttMode = els.sttModeSelect.value;
@@ -898,8 +898,8 @@ async function runProviderTest(provider) {
     pendingPayload.gemini_api_key = els.geminiKeyInput.value.trim();
     pendingPayload.gemini_model = els.geminiModelSelect.value;
   }
-  if (provider === "elevenlabs" && els.elevenKeyInput.value.trim()) {
-    pendingPayload.elevenlabs_api_key = els.elevenKeyInput.value.trim();
+  if (provider === "cartesia" && els.cartesiaKeyInput.value.trim()) {
+    pendingPayload.cartesia_api_key = els.cartesiaKeyInput.value.trim();
   }
 
   try {
@@ -911,7 +911,7 @@ async function runProviderTest(provider) {
       });
       if (saveRes.ok) {
         els.geminiKeyInput.value = "";
-        els.elevenKeyInput.value = "";
+        els.cartesiaKeyInput.value = "";
         await refreshSystemConfig();
       }
     }
@@ -936,7 +936,7 @@ function openSettingsModal() {
 
 function closeSettingsModal() {
   els.geminiKeyInput.value = "";
-  els.elevenKeyInput.value = "";
+  els.cartesiaKeyInput.value = "";
   els.settingsModal.hidden = true;
 }
 
@@ -1013,7 +1013,7 @@ function bindEvents() {
       await fetch("/api/settings", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ elevenlabs_voice_id: voiceId }),
+        body: JSON.stringify({ cartesia_voice_id: voiceId }),
       });
       showToast("Voice profile updated.");
     } catch {
@@ -1046,7 +1046,7 @@ function bindEvents() {
 
   els.settingsForm.addEventListener("submit", saveSettingsForm);
   els.testGeminiBtn.addEventListener("click", () => runProviderTest("gemini"));
-  els.testElevenBtn.addEventListener("click", () => runProviderTest("elevenlabs"));
+  els.testCartesiaBtn.addEventListener("click", () => runProviderTest("cartesia"));
 
   els.previewVoiceBtn.addEventListener("click", () => {
     unlockAudioElement();
@@ -1054,12 +1054,12 @@ function bindEvents() {
     speakText("ULTRON neural voice channel calibrated and standing by.", true);
   });
 
-  els.stabilityRange.addEventListener("input", () => {
-    els.stabilityVal.textContent = Number(els.stabilityRange.value).toFixed(2);
+  els.speedRange.addEventListener("input", () => {
+    els.speedVal.textContent = Number(els.speedRange.value).toFixed(2);
   });
 
-  els.similarityRange.addEventListener("input", () => {
-    els.similarityVal.textContent = Number(els.similarityRange.value).toFixed(2);
+  els.volumeRange.addEventListener("input", () => {
+    els.volumeVal.textContent = Number(els.volumeRange.value).toFixed(2);
   });
 
   els.dismissIosBanner.addEventListener("click", () => {
